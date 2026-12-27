@@ -1,0 +1,38 @@
+{
+    "name": "krikbuzz-live",
+    "private": true,
+    "workspaces": [
+        "apps/*",
+        "packages/*"
+    ],
+    "scripts": {
+        "dev": "bun run --parallel dev:web dev:api",
+        "dev:web": "bun run --cwd apps/web dev",
+        "dev:api": "bun run --cwd apps/api dev",
+        "build": "bun run build:web && bun run build:api",
+        "build:web": "bun run --cwd apps/web build",
+        "build:api": "bun run --cwd apps/api build",
+        "lint:web": "bun run --cwd apps/web lint",
+        "lint:api": "bun run --cwd apps/api build",
+        "lint": "bun run lint:web && bun run lint:api",
+        "typecheck:web": "bun run --cwd apps/web typecheck",
+        "typecheck:api": "bun run --cwd apps/api build",
+        "typecheck": "bun run typecheck:web && bun run typecheck:api",
+        "test:api": "bun run --cwd apps/api test",
+        "db:generate": "bun run --cwd apps/api db:generate",
+        "db:push": "bun run --cwd apps/api db:push",
+        "db:seed": "bun run --cwd apps/api db:seed",
+        "db:migrate": "bun run --cwd apps/api prisma migrate deploy",
+        "db:studio": "bun run --cwd apps/api db:studio",
+        "infra:up": "docker compose up -d",
+        "infra:down": "docker compose down",
+        "infra:logs": "docker compose logs -f"
+    },
+    "devDependencies": {
+        "concurrently": "^10.1.0"
+    },
+    "dependencies": {
+        "@neon/config": "^1.20.0",
+        "@neon/env": "^2.2.1"
+    }
+}
