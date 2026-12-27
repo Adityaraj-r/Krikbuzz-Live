@@ -514,3 +514,105 @@ krikbuzz-live/
 ```
 
 _This tree highlights the documented structure; inspect the repository for additional files and nested modules._
+## 5.1 Backend Directory Responsibilities
+
+| Directory   | Responsibility                      |
+| ----------- | ----------------------------------- |
+| `modules/`  | Feature-specific backend logic      |
+| `realtime/` | Socket.IO server and event handlers |
+| `lib/`      | Shared backend infrastructure       |
+| `config/`   | Environment validation              |
+| `prisma/`   | Database schema                     |
+
+### Important Backend Files
+
+| File                   | Responsibility                           |
+| ---------------------- | ---------------------------------------- |
+| `app.ts`               | Express application and middleware setup |
+| `server.ts`            | Server bootstrap and graceful shutdown   |
+| `config/env.ts`        | Zod environment validation               |
+| `lib/prisma.ts`        | Prisma client                            |
+| `lib/redis.ts`         | Redis connection                         |
+| `lib/rate-limit.ts`    | Redis-based rate limiting                |
+| `lib/logger.ts`        | Pino logging                             |
+| `realtime/socket.ts`   | Socket.IO initialization                 |
+| `realtime/emitters.ts` | Reusable event emitters                  |
+
+## 5.2 Frontend Directory Responsibilities
+
+| Directory     | Responsibility                    |
+| ------------- | --------------------------------- |
+| `app/`        | Next.js routes and pages          |
+| `components/` | Reusable React components         |
+| `lib/`        | API, types, formatting, utilities |
+
+### Important Frontend Files
+
+- `api.ts`: Typed API communication through `apiFetch()`.
+- `types.ts`: TypeScript application types.
+- `format.ts`: Formatting helpers.
+- `utils.ts`: General-purpose utilities.
+- `socket-provider`: Socket.IO client connection.
+- `auth-provider`: Authentication state.
+- `providers`: Combined provider wrapper.
+
+---
+
+# 6. Application Architecture
+
+## 6.1 Backend Architecture
+
+The Express backend uses feature-oriented modular organization.
+
+```mermaid
+flowchart TD
+    CLIENT["Frontend Client"]
+    APP["Express app.ts"]
+
+    CLIENT --> APP
+
+    APP --> SECURITY["Security Middleware"]
+    SECURITY --> VALIDATION["Request / Environment Validation"]
+    VALIDATION --> ROUTES["API Routes"]
+
+    ROUTES --> AUTH["Auth Module"]
+    ROUTES --> MATCHES["Matches Module"]
+    ROUTES --> SCORING["Scoring Module"]
+    ROUTES --> STATISTICS["Statistics Module"]
+    ROUTES --> CHAT["Chat Module"]
+    ROUTES --> AI["AI Module"]
+
+    AUTH --> DB["Prisma"]
+    MATCHES --> DB
+    SCORING --> DB
+    STATISTICS --> DB
+    CHAT --> DB
+    AI --> DB
+
+    DB --> PG[("PostgreSQL")]
+```
+
+## 6.2 Frontend Architecture
+
+```mermaid
+flowchart TB
+    USER["Browser"]
+    APP["Next.js App Router"]
+
+    USER --> APP
+
+    APP --> PAGES["Application Pages"]
+    APP --> PROVIDERS["Provider Layer"]
+
+    PROVIDERS --> AUTH["Auth Provider"]
+    PROVIDERS --> SOCKET["Socket Provider"]
+
+    PAGES --> COMPONENTS["Reusable Components"]
+    COMPONENTS --> API["Typed API Client"]
+    COMPONENTS --> TYPES["Shared Types"]
+    COMPONENTS --> FORMAT["Formatting Utilities"]
+
+    API --> BACKEND["Express API"]
+    SOCKET <-->|"Real-Time Events"| SERVER["Socket.IO Server"]
+```
+
