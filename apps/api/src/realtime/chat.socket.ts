@@ -1,6 +1,5 @@
 import type { Server, Socket } from "socket.io";
 
-
 import { prisma } from "../lib/prisma.js";
 import { ChatError } from "../modules/chat/chat.errors.js";
 import {
