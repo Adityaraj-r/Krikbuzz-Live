@@ -40,7 +40,7 @@ The application is designed around modular backend architecture, real-time commu
 - [24. Development Roadmap](#24-development-roadmap)
 - [25. Future Improvements](#25-future-improvements)
 - [26. Contribution Guidelines](#26-contribution-guidelines)
-- [27. Author](#27-author)
+
 
 ---
 
