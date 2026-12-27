@@ -321,3 +321,196 @@ Groq powers the application's AI functionality through configurable provider int
 
 ---
 
+4. System Architecture
+
+Krikbuzz Live uses a modular monorepo architecture with separately deployed frontend and backend applications.
+
+## 4.1 High-Level Architecture
+
+```mermaid
+flowchart TB
+    USER["User / Browser"]
+
+    subgraph FRONTEND["Frontend Layer"]
+        NEXT["Next.js 16"]
+        REACT["React 19"]
+        AUTHUI["Authentication Provider"]
+        SOCKETCLIENT["Socket.IO Client"]
+        APICLIENT["Typed API Client"]
+    end
+
+    subgraph BACKEND["Backend Layer"]
+        EXPRESS["Express.js 5"]
+        MIDDLEWARE["Middleware"]
+        ROUTES["API Routes"]
+        MODULES["Feature Modules"]
+        SOCKET["Socket.IO Server"]
+        EMITTERS["Socket Emitters"]
+    end
+
+    subgraph DATA["Data Layer"]
+        PRISMA["Prisma ORM"]
+        POSTGRES[("PostgreSQL 17")]
+        REDIS[("Redis 7")]
+    end
+
+    subgraph AI["AI Layer"]
+        AISERVICE["AI Service"]
+        GROQ["Groq"]
+    end
+
+    SHARED["@krikbuzz/shared"]
+
+    USER --> NEXT
+    NEXT --> REACT
+    REACT --> AUTHUI
+    REACT --> APICLIENT
+    REACT --> SOCKETCLIENT
+
+    APICLIENT -->|"HTTP / JSON"| EXPRESS
+    SOCKETCLIENT <-->|"WebSocket / Polling"| SOCKET
+
+    EXPRESS --> MIDDLEWARE
+    MIDDLEWARE --> ROUTES
+    ROUTES --> MODULES
+    MODULES --> PRISMA
+    PRISMA --> POSTGRES
+
+    MODULES --> REDIS
+    SOCKET --> REDIS
+    SOCKET --> EMITTERS
+
+    MODULES --> AISERVICE
+    AISERVICE --> GROQ
+
+    NEXT -.-> SHARED
+    EXPRESS -.-> SHARED
+```
+
+The frontend communicates with the backend using HTTP APIs and Socket.IO.
+
+The backend handles application business logic and database operations. Redis provides shared infrastructure, while AI services communicate with configured external providers.
+
+The shared package provides reusable types and utilities across applications.
+
+## 4.2 Monorepo Architecture
+
+```mermaid
+flowchart TB
+    ROOT["Krikbuzz Live Repository"]
+    ROOT --> WORKSPACE["Bun Workspaces"]
+
+    WORKSPACE --> API["apps/api"]
+    WORKSPACE --> WEB["apps/web"]
+    WORKSPACE --> SHARED["packages/shared"]
+
+    API --> APISRC["src"]
+    APISRC --> MODULES["modules"]
+    APISRC --> REALTIME["realtime"]
+    APISRC --> LIB["lib"]
+    APISRC --> CONFIG["config"]
+
+    API --> SCHEMA["prisma/schema.prisma"]
+
+    WEB --> WEBAPP["src/app"]
+    WEB --> COMPONENTS["src/components"]
+    WEB --> WEBLIB["src/lib"]
+
+    ROOT --> SEED["prisma/seed.ts"]
+    ROOT --> DEPLOY["deployment"]
+```
+
+## 4.3 Request Lifecycle
+
+```mermaid
+flowchart TD
+    A["User Action"] --> B["Next.js Frontend"]
+    B --> C["API Client"]
+    C --> D["HTTP Request"]
+    D --> E["Express Application"]
+    E --> F["Middleware"]
+    F --> G["API Route"]
+    G --> H["Feature Module"]
+    H --> I["Business Logic"]
+    I --> J["Prisma ORM"]
+    J --> K[("PostgreSQL")]
+    K --> L["API Response"]
+    L --> M["Frontend State Update"]
+    M --> N["Updated UI"]
+```
+
+---
+
+# 5. Monorepo Structure
+
+The repository is organized into independent applications and shared packages.
+
+```text
+krikbuzz-live/
+│
+├── apps/
+│   │
+│   ├── api/
+│   │   ├── src/
+│   │   │   ├── modules/
+│   │   │   │   ├── auth/
+│   │   │   │   ├── matches/
+│   │   │   │   ├── teams/
+│   │   │   │   ├── players/
+│   │   │   │   ├── innings/
+│   │   │   │   ├── scoring/
+│   │   │   │   ├── statistics/
+│   │   │   │   ├── predictions/
+│   │   │   │   ├── chat/
+│   │   │   │   ├── notifications/
+│   │   │   │   ├── engagement/
+│   │   │   │   └── ai/
+│   │   │   │
+│   │   │   ├── realtime/
+│   │   │   │   ├── socket.ts
+│   │   │   │   ├── emitters.ts
+│   │   │   │   ├── chat.socket.ts
+│   │   │   │   ├── engagement.socket.ts
+│   │   │   │   └── notification.socket.ts
+│   │   │   │
+│   │   │   ├── lib/
+│   │   │   │   ├── prisma.ts
+│   │   │   │   ├── redis.ts
+│   │   │   │   ├── rate-limit.ts
+│   │   │   │   └── logger.ts
+│   │   │   │
+│   │   │   ├── config/
+│   │   │   │   └── env.ts
+│   │   │   │
+│   │   │   ├── app.ts
+│   │   │   └── server.ts
+│   │   │
+│   │   └── prisma/
+│   │       └── schema.prisma
+│   │
+│   └── web/
+│       ├── src/
+│       │   ├── app/
+│       │   ├── components/
+│       │   └── lib/
+│       │       ├── api.ts
+│       │       ├── types.ts
+│       │       ├── format.ts
+│       │       └── utils.ts
+│       │
+│       └── vercel.json
+│
+├── packages/
+│   └── shared/
+│
+├── prisma/
+│   └── seed.ts
+│
+├── deployment/
+
+├── package.json
+├── bun.lock
+└── README.md
+```
+
+_This tree highlights the documented structure; inspect the repository for additional files and nested modules._
